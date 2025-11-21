@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Star Beat: Math Idol Academy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap');
+
+        body {
+            background-color: #1a0b2e; 
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none; /* Prevents highlighting text while playing */
+        }
+
+        /* K-Pop Neon Style Background */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle, #5e2682 0%, #10051d 100%);
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: #ff00de; 
+            text-shadow: 4px 4px #00eaff;
+            font-size: 35px;
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .stage {
+            background: rgba(0, 0, 0, 0.3);
+            border: 4px solid #00eaff;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 0 20px #ff00de, inset 0 0 20px rgba(255, 0, 222, 0.2);
+            position: relative;
+        }
+
+        /* Combo Counter Display */
+        .combo-box {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: #ffd700;
+            color: #000;
+            padding: 10px 15px;
+            border-radius: 50%;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            transform: rotate(15deg);
+            border: 3px solid #fff;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+            display: none; /* Hidden until combo starts */
+        }
+
+        /* The Blox Character Area */
+        .character-area {
+            height: 140px;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            font-size: 100px;
+            animation: bounce 0.8s infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-15px); }
+        }
+
+        /* Math Problem Display */
+        .problem-box {
+            font-size: 65px;
+            color: #ffffff;
+            margin: 20px 0;
+            text-shadow: 3px 3px #1a0b2e;
+            letter-spacing: 5px;
+        }
+
+        input[type="number"] {
+            font-size: 40px;
+            padding: 10px;
+            width: 180px;
+            text-align: center;
+            border: 3px solid #ff00de;
+            border-radius: 10px;
+            background-color: #2d1b4e;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            outline: none;
+        }
+        
+        input[type="number"]:focus {
+            background-color: #3e256b;
+            box-shadow: 0 0 15px #ff00de;
+        }
+
+        button {
+            font-size: 25px;
+            padding: 15px 30px;
+            margin-top: 25px;
+            background-color: #00eaff;
+            color: #1a0b2e;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            transition: transform 0.1s;
+            box-shadow: 0 5px 0 #008c99;
+        }
+
+        button:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* Pet Collection Area */
+        .pet-collection {
+            margin-top: 30px;
+            border-top: 2px dashed #ff00de;
+            padding-top: 20px;
+            width: 100%;
+        }
+        
+        .pet-slot {
+            font-size: 40px;
+            margin: 0 5px;
+            opacity: 0.2; 
+            filter: grayscale(100%);
+            transition: all 0.5s ease;
+            display: inline-block;
+        }
+
+        .unlocked {
+            opacity: 1;
+            filter: grayscale(0%);
+            text-shadow: 0 0 15px #ffd700;
+            transform: scale(1.2);
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1.2); }
+            50% { transform: translateY(-10px) scale(1.2); }
+            100% { transform: translateY(0px) scale(1.2); }
+        }
+
+        .message {
+            min-height: 30px;
+            color: #ffd700;
+            margin-top: 15px;
+            font-size: 22px;
+            text-shadow: 2px 2px #000;
+        }
+
+        /* Footer instructions */
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>STAR BEAT<br>ACADEMY</h1>
+    
+    <div class="stage">
+        <div id="comboBadge" class="combo-box">COMBO x0</div>
+
+        <div class="character-area">
+            <div class="avatar" onclick="changeAvatar()" id="playerAvatar">👧🏻</div> 
+        </div>
+
+        <div class="problem-box" id="problem">
+            Ready?
+        </div>
+
+        <input type="number" id="answerInput" placeholder="?" autofocus>
+        <br>
+        <button onclick="checkAnswer()">ATTACK!</button>
+        
+        <div class="message" id="message"></div>
+
+        <div class="pet-collection">
+            <h3>PET COLLECTION (Score: <span id="score">0</span>)</h3>
+            <span id="pet1" class="pet-slot" title="Kitty - 5 Pts">🐱</span>
+            <span id="pet2" class="pet-slot" title="Unicorn - 10 Pts">🦄</span>
+            <span id="pet3" class="pet-slot" title="Dragon - 20 Pts">🐲</span>
+            <span id="pet4" class="pet-slot" title="Glitch - 30 Pts">👾</span>
+            <span id="pet5" class="pet-slot" title="Queen - 50 Pts">👑</span>
+        </div>
+    </div>
+    
+    <div class="footer">Tip: Click the girl to change your character!</div>
+</div>
+
+<script>
+    let num1, num2, correctAnswer;
+    let score = 0;
+    let combo = 0;
+    
+    // Avatar List (Click to change)
+    const avatars = ["👧🏻", "👱🏻‍♀️", "👩🏾", "🧕", "🎧", "🎤", "🎸"];
+    let currentAvatarIndex = 0;
+
+    function changeAvatar() {
+        currentAvatarIndex = (currentAvatarIndex + 1) % avatars.length;
+        document.getElementById("playerAvatar").innerText = avatars[currentAvatarIndex];
+    }
+    
+    // Generate a random math problem (1-12)
+    function generateProblem() {
+        // Math.random() * 12 gives 0-11.99. Floor makes it 0-11. Plus 1 makes it 1-12.
+        num1 = Math.floor(Math.random() * 12) + 1;
+        num2 = Math.floor(Math.random() * 12) + 1;
+        
+        correctAnswer = num1 * num2;
+        
+        document.getElementById("problem").innerText = num1 + " x " + num2;
+        document.getElementById("answerInput").value = "";
+        document.getElementById("answerInput").focus();
+    }
+
+    // Check if the answer is correct
+    function checkAnswer() {
+        let inputVal = document.getElementById("answerInput").value;
+        
+        // If empty, do nothing
+        if(inputVal === "") return;
+
+        let userAns = parseInt(inputVal);
+        let msgBox = document.getElementById("message");
+        let comboBadge = document.getElementById("comboBadge");
+
+        if (userAns === correctAnswer) {
+            score++;
+            combo++;
+            
+            // Update Score
+            document.getElementById("score").innerText = score;
+            
+            // Update Combo
+            comboBadge.style.display = "block";
+            comboBadge.innerText = "COMBO x" + combo;
+
+            // Fun Messages based on combo
+            if(combo > 5) {
+                msgBox.innerText = "🔥 SUPER STAR STATUS! 🔥";
+            } else {
+                msgBox.innerText = "✨ NICE HIT! ✨";
+            }
+            
+            msgBox.style.color = "#00ff00"; // Green
+            checkRewards();
+            generateProblem(); 
+        } else {
+            // Reset Combo on fail
+            combo = 0;
+            comboBadge.style.display = "none";
+
+            msgBox.innerText = "❌ GLITCHED! Correct was " + correctAnswer;
+            msgBox.style.color = "#ff0000"; // Red
+            
+            // Clear input to try again
+            document.getElementById("answerInput").value = "";
+            document.getElementById("answerInput").focus();
+        }
+    }
+
+    // Unlock pets based on score
+    function checkRewards() {
+        if (score >= 5) unlockPet("pet1");
+        if (score >= 10) unlockPet("pet2");
+        if (score >= 20) unlockPet("pet3");
+        if (score >= 30) unlockPet("pet4");
+        if (score >= 50) unlockPet("pet5");
+    }
+
+    function unlockPet(id) {
+        let pet = document.getElementById(id);
+        if (!pet.classList.contains("unlocked")) {
+            pet.classList.add("unlocked");
+            // Small delay to let them see the 'Nice Hit' message first
+            setTimeout(() => {
+                alert("🎁 GIFT UNBOXED! You got a new pet!");
+            }, 100);
+        }
+    }
+
+    // Allow pressing "Enter" key to submit
+    document.getElementById("answerInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    });
+
+    // Start the game
+    generateProblem();
+
+</script>
+
+</body>
+</html>
