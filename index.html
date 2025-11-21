@@ -2,318 +2,322 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Star Beat: Math Idol Academy</title>
+    <title>Star Beat: Comic Idol</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&family=Bangers&display=swap');
 
         body {
-            background-color: #1a0b2e; 
+            background: linear-gradient(135deg, #4b1d68, #0d041a);
             color: white;
             font-family: 'Fredoka One', cursive;
             text-align: center;
             margin: 0;
             padding: 0;
+            height: 100vh;
             overflow: hidden;
-            user-select: none; /* Prevents highlighting text while playing */
+            user-select: none;
         }
 
-        /* K-Pop Neon Style Background */
+        /* --- COMIC HALFTONE BACKGROUND EFFECT --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(#ff00de 2px, transparent 2px);
+            background-size: 25px 25px; /* Comic dot spacing */
+            opacity: 0.2;
+            z-index: -1;
+        }
+
         .container {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            background: radial-gradient(circle, #5e2682 0%, #10051d 100%);
+            height: 100%;
+        }
+
+        /* --- COMIC ACTION POP-UP --- */
+        #comicPop {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0) rotate(-10deg);
+            font-family: 'Bangers', cursive; /* Comic font */
+            font-size: 80px;
+            color: yellow;
+            -webkit-text-stroke: 3px black;
+            text-shadow: 5px 5px 0px red;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+            pointer-events: none;
+        }
+        #comicPop.active {
+            transform: translate(-50%, -50%) scale(1) rotate(-5deg);
+            opacity: 1;
+        }
+
+        /* --- CHEER SPEECH BUBBLE --- */
+        .cheer-bubble {
+            position: absolute;
+            bottom: 20%;
+            left: -300px; /* Start off screen */
+            background: white;
+            color: black;
+            padding: 15px 25px;
+            border-radius: 20px;
+            border: 4px solid black;
+            font-family: 'Fredoka One', cursive;
+            font-size: 20px;
+            box-shadow: 5px 5px 0 rgba(0,0,0,0.3);
+            transition: left 0.5s ease-in-out;
+            z-index: 90;
+        }
+        
+        .cheer-bubble.show {
+            left: 20px; /* Slide in */
+        }
+
+        /* --- SCREEN STYLES --- */
+        .screen {
+            display: none;
+            width: 90%;
+            max-width: 600px;
+        }
+        .active { display: block; }
+
+        /* Start Screen Box - Comic Style */
+        .start-box {
+            background: rgba(45, 27, 78, 0.9);
+            padding: 40px;
+            border: 6px solid #ff00de;
+            box-shadow: 10px 10px 0px black;
+            transform: rotate(-2deg);
         }
 
         h1 {
-            font-family: 'Press Start 2P', cursive;
-            color: #ff00de; 
-            text-shadow: 4px 4px #00eaff;
-            font-size: 35px;
-            margin-bottom: 5px;
-            line-height: 1.5;
+            font-family: 'Bangers', cursive;
+            color: #ffd700; 
+            text-shadow: 3px 3px 0 #ff00de, 6px 6px 0 black;
+            font-size: 50px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
         }
 
+        /* Game Stage - Comic Panel Style */
         .stage {
-            background: rgba(0, 0, 0, 0.3);
-            border: 4px solid #00eaff;
-            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 6px solid #00eaff;
+            /* Hard shadow for comic look */
+            box-shadow: 10px 10px 0px #ff00de; 
             padding: 30px;
-            width: 90%;
-            max-width: 600px;
-            box-shadow: 0 0 20px #ff00de, inset 0 0 20px rgba(255, 0, 222, 0.2);
             position: relative;
+            /* Slight tilt for dynamic panel feel */
+            transform: rotate(1deg); 
         }
 
-        /* Combo Counter Display */
-        .combo-box {
-            position: absolute;
-            top: -20px;
-            right: -20px;
-            background: #ffd700;
-            color: #000;
-            padding: 10px 15px;
-            border-radius: 50%;
-            font-family: 'Press Start 2P', cursive;
-            font-size: 14px;
-            transform: rotate(15deg);
-            border: 3px solid #fff;
-            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
-            display: none; /* Hidden until combo starts */
+        /* Monster HP Bar */
+        .hp-text { font-size: 14px; color: #ff8800; text-align: left; font-family: 'Press Start 2P'; margin-bottom: 5px;}
+        .hp-container {
+            width: 100%; height: 25px; background: #333;
+            border: 3px solid black; overflow: hidden; margin-bottom: 20px;
         }
+        .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff0000, #ff8800); transition: width 0.5s;}
 
-        /* The Blox Character Area */
-        .character-area {
-            height: 140px;
-            margin-bottom: 10px;
-        }
+        .avatar { font-size: 90px; animation: bounce 0.8s infinite alternate; cursor: pointer; margin-bottom: 5px;}
+        @keyframes bounce { from { transform: translateY(0px); } to { transform: translateY(-15px); } }
 
-        .avatar {
-            font-size: 100px;
-            animation: bounce 0.8s infinite alternate;
-            cursor: pointer;
-        }
-
-        @keyframes bounce {
-            from { transform: translateY(0px); }
-            to { transform: translateY(-15px); }
-        }
-
-        /* Math Problem Display */
         .problem-box {
-            font-size: 65px;
-            color: #ffffff;
-            margin: 20px 0;
-            text-shadow: 3px 3px #1a0b2e;
-            letter-spacing: 5px;
+            font-size: 65px; color: #ffffff; margin: 10px 0;
+            text-shadow: 4px 4px 0px black; font-family: 'Bangers', cursive;
         }
 
-        input[type="number"] {
-            font-size: 40px;
-            padding: 10px;
-            width: 180px;
-            text-align: center;
-            border: 3px solid #ff00de;
-            border-radius: 10px;
-            background-color: #2d1b4e;
-            color: white;
-            font-family: 'Press Start 2P', cursive;
-            outline: none;
-        }
-        
-        input[type="number"]:focus {
-            background-color: #3e256b;
-            box-shadow: 0 0 15px #ff00de;
+        input[type="number"], input[type="text"] {
+            font-size: 30px; padding: 10px; width: 160px; text-align: center;
+            border: 4px solid black; background-color: #fff; color: black;
+            font-family: 'Fredoka One', cursive; outline: none;
+            box-shadow: 5px 5px 0px #ff00de;
         }
 
-        button {
-            font-size: 25px;
-            padding: 15px 30px;
-            margin-top: 25px;
-            background-color: #00eaff;
-            color: #1a0b2e;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-family: 'Press Start 2P', cursive;
-            transition: transform 0.1s;
-            box-shadow: 0 5px 0 #008c99;
+        .btn-main {
+            font-size: 24px; padding: 10px 30px; margin-top: 20px;
+            background-color: #ffd700; color: black; border: 4px solid black;
+            cursor: pointer; font-family: 'Bangers', cursive;
+            box-shadow: 5px 5px 0px black; transition: transform 0.1s;
         }
+        .btn-main:active { transform: translate(5px, 5px); box-shadow: none; }
 
-        button:active {
-            transform: translateY(5px);
-            box-shadow: none;
-        }
+        .message { min-height: 30px; color: #00eaff; margin-top: 15px; font-size: 20px; text-shadow: 2px 2px black;}
 
-        /* Pet Collection Area */
+        /* Pet Collection - Comic Panel */
         .pet-collection {
-            margin-top: 30px;
-            border-top: 2px dashed #ff00de;
-            padding-top: 20px;
-            width: 100%;
+            margin-top: 20px; border-top: 4px dashed black; padding-top: 15px; background: rgba(255,255,255,0.1);
         }
-        
-        .pet-slot {
-            font-size: 40px;
-            margin: 0 5px;
-            opacity: 0.2; 
-            filter: grayscale(100%);
-            transition: all 0.5s ease;
-            display: inline-block;
-        }
-
-        .unlocked {
-            opacity: 1;
-            filter: grayscale(0%);
-            text-shadow: 0 0 15px #ffd700;
-            transform: scale(1.2);
-            animation: float 3s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0% { transform: translateY(0px) scale(1.2); }
-            50% { transform: translateY(-10px) scale(1.2); }
-            100% { transform: translateY(0px) scale(1.2); }
-        }
-
-        .message {
-            min-height: 30px;
-            color: #ffd700;
-            margin-top: 15px;
-            font-size: 22px;
-            text-shadow: 2px 2px #000;
-        }
-
-        /* Footer instructions */
-        .footer {
-            margin-top: 20px;
-            font-size: 12px;
-            color: rgba(255,255,255,0.5);
-        }
+        .pet-slot { font-size: 35px; margin: 0 5px; opacity: 0.3; filter: grayscale(100%); transition: all 0.5s ease; display: inline-block;}
+        .unlocked { opacity: 1; filter: grayscale(0%); transform: scale(1.3) rotate(-5deg); text-shadow: 3px 3px 0 black;}
 
     </style>
 </head>
 <body>
 
+<div id="comicPop">K-POW!</div>
+
+<div id="cheerBubble" class="cheer-bubble">Fighting!</div>
+
 <div class="container">
-    <h1>STAR BEAT<br>ACADEMY</h1>
-    
-    <div class="stage">
-        <div id="comboBadge" class="combo-box">COMBO x0</div>
-
-        <div class="character-area">
-            <div class="avatar" onclick="changeAvatar()" id="playerAvatar">👧🏻</div> 
-        </div>
-
-        <div class="problem-box" id="problem">
-            Ready?
-        </div>
-
-        <input type="number" id="answerInput" placeholder="?" autofocus>
-        <br>
-        <button onclick="checkAnswer()">ATTACK!</button>
-        
-        <div class="message" id="message"></div>
-
-        <div class="pet-collection">
-            <h3>PET COLLECTION (Score: <span id="score">0</span>)</h3>
-            <span id="pet1" class="pet-slot" title="Kitty - 5 Pts">🐱</span>
-            <span id="pet2" class="pet-slot" title="Unicorn - 10 Pts">🦄</span>
-            <span id="pet3" class="pet-slot" title="Dragon - 20 Pts">🐲</span>
-            <span id="pet4" class="pet-slot" title="Glitch - 30 Pts">👾</span>
-            <span id="pet5" class="pet-slot" title="Queen - 50 Pts">👑</span>
+    <div id="startScreen" class="screen active">
+        <div class="start-box">
+            <h1>COMIC IDOL<br>ACADEMY</h1>
+            <div style="margin-bottom: 20px;">
+                <label style="font-family: 'Press Start 2P'; font-size: 14px; color: #00eaff;">YOUR STAGE NAME:</label><br>
+                <input type="text" id="playerNameInput" value="Leysan">
+            </div>
+            <div style="margin-bottom: 20px;">
+                 <label style="font-family: 'Press Start 2P'; font-size: 14px; color: #ff00de;">LOOK:</label><br>
+                <div style="font-size: 50px; cursor: pointer;" onclick="cycleAvatarStart()" id="startAvatar">👧🏻</div>
+            </div>
+            <button class="btn-main" onclick="startGame()">DEBUT!</button>
         </div>
     </div>
-    
-    <div class="footer">Tip: Click the girl to change your character!</div>
+
+    <div id="gameScreen" class="screen">
+        <div style="display: flex; justify-content: space-between; font-family: 'Press Start 2P'; font-size: 12px; color: yellow; margin-bottom: 5px;">
+            <span id="displayName">Player</span>
+            <span style="background: #ff00de; padding: 3px 8px; border: 2px solid black;" id="rankDisplay">TRAINEE</span>
+        </div>
+
+        <div class="stage">
+            <div class="hp-text">GLITCH HP:</div>
+            <div class="hp-container"><div class="hp-fill" id="monsterHp"></div></div>
+            <div class="avatar" id="gameAvatar">👧🏻</div> 
+            <div class="problem-box" id="problem">Ready?</div>
+            <input type="number" id="answerInput" placeholder="?" autofocus><br>
+            <button class="btn-main" onclick="checkAnswer()">ATTACK!</button>
+            <div class="message" id="message">Let's Dance!</div>
+
+            <div class="pet-collection">
+                <span id="pet1" class="pet-slot">🐱</span><span id="pet2" class="pet-slot">🦄</span>
+                <span id="pet3" class="pet-slot">🐲</span><span id="pet4" class="pet-slot">👾</span>
+                <span id="pet5" class="pet-slot">👑</span>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-    let num1, num2, correctAnswer;
-    let score = 0;
-    let combo = 0;
-    
-    // Avatar List (Click to change)
-    const avatars = ["👧🏻", "👱🏻‍♀️", "👩🏾", "🧕", "🎧", "🎤", "🎸"];
+    let playerName = "Leysan";
+    let num1, num2, correctAnswer, score = 0;
+    const avatars = ["👧🏻", "👱🏻‍♀️", "👩🏾", "🎤", "🎸", "🧚‍♀️", "👸"];
     let currentAvatarIndex = 0;
+    let correctStreak = 0;
 
-    function changeAvatar() {
+    // Comic Arrays
+    const actionWords = ["K-POW!", "ZAP!", "STAR BEAT!", "BOOM!", "PERFECT!", "CRUSH!"];
+    const cheerPhrases = ["Fighting! (Wait for it...)", "Fans love you!", "Amazing vocal!", "You shine so bright!", "Keep the rhythm!", "Idol Energy!"];
+
+    function cycleAvatarStart() {
         currentAvatarIndex = (currentAvatarIndex + 1) % avatars.length;
-        document.getElementById("playerAvatar").innerText = avatars[currentAvatarIndex];
+        document.getElementById("startAvatar").innerText = avatars[currentAvatarIndex];
     }
-    
-    // Generate a random math problem (1-12)
+
+    function startGame() {
+        let inputName = document.getElementById("playerNameInput").value;
+        if(inputName) playerName = inputName;
+        document.getElementById("displayName").innerText = "🎤 " + playerName;
+        document.getElementById("gameAvatar").innerText = avatars[currentAvatarIndex];
+        document.getElementById("startScreen").classList.remove("active");
+        document.getElementById("gameScreen").classList.add("active");
+        generateProblem();
+    }
+
     function generateProblem() {
-        // Math.random() * 12 gives 0-11.99. Floor makes it 0-11. Plus 1 makes it 1-12.
         num1 = Math.floor(Math.random() * 12) + 1;
         num2 = Math.floor(Math.random() * 12) + 1;
-        
         correctAnswer = num1 * num2;
-        
         document.getElementById("problem").innerText = num1 + " x " + num2;
         document.getElementById("answerInput").value = "";
         document.getElementById("answerInput").focus();
     }
 
-    // Check if the answer is correct
     function checkAnswer() {
         let inputVal = document.getElementById("answerInput").value;
-        
-        // If empty, do nothing
         if(inputVal === "") return;
-
         let userAns = parseInt(inputVal);
         let msgBox = document.getElementById("message");
-        let comboBadge = document.getElementById("comboBadge");
 
         if (userAns === correctAnswer) {
-            score++;
-            combo++;
+            score += 10; correctStreak++;
+            monsterDamage();
+            msgBox.innerText = ""; // Clear standard message to focus on comic pop
             
-            // Update Score
-            document.getElementById("score").innerText = score;
-            
-            // Update Combo
-            comboBadge.style.display = "block";
-            comboBadge.innerText = "COMBO x" + combo;
+            // TRIGGER COMIC EFFECTS
+            triggerComicPop();
+            // 30% chance to trigger a cheer bubble
+            if(Math.random() > 0.7) triggerCheer();
 
-            // Fun Messages based on combo
-            if(combo > 5) {
-                msgBox.innerText = "🔥 SUPER STAR STATUS! 🔥";
-            } else {
-                msgBox.innerText = "✨ NICE HIT! ✨";
-            }
-            
-            msgBox.style.color = "#00ff00"; // Green
-            checkRewards();
+            checkRank();
             generateProblem(); 
         } else {
-            // Reset Combo on fail
-            combo = 0;
-            comboBadge.style.display = "none";
-
-            msgBox.innerText = "❌ GLITCHED! Correct was " + correctAnswer;
-            msgBox.style.color = "#ff0000"; // Red
-            
-            // Clear input to try again
+            correctStreak = 0;
+            msgBox.innerText = "❌ GLITCHED! It was " + correctAnswer;
+            msgBox.style.color = "#ff5555";
             document.getElementById("answerInput").value = "";
             document.getElementById("answerInput").focus();
         }
     }
 
-    // Unlock pets based on score
-    function checkRewards() {
-        if (score >= 5) unlockPet("pet1");
-        if (score >= 10) unlockPet("pet2");
-        if (score >= 20) unlockPet("pet3");
-        if (score >= 30) unlockPet("pet4");
-        if (score >= 50) unlockPet("pet5");
+    // --- NEW VISUAL FUNCTIONS ---
+    function triggerComicPop() {
+        let pop = document.getElementById("comicPop");
+        // Pick random word
+        pop.innerText = actionWords[Math.floor(Math.random() * actionWords.length)];
+        pop.classList.add("active");
+        // Hide after 1 second
+        setTimeout(() => { pop.classList.remove("active"); }, 1000);
     }
 
-    function unlockPet(id) {
-        let pet = document.getElementById(id);
-        if (!pet.classList.contains("unlocked")) {
-            pet.classList.add("unlocked");
-            // Small delay to let them see the 'Nice Hit' message first
-            setTimeout(() => {
-                alert("🎁 GIFT UNBOXED! You got a new pet!");
-            }, 100);
+    function triggerCheer() {
+        let bubble = document.getElementById("cheerBubble");
+        // Pick random phrase
+        bubble.innerText = cheerPhrases[Math.floor(Math.random() * cheerPhrases.length)];
+        bubble.classList.add("show");
+        // Hide after 2 seconds
+        setTimeout(() => { bubble.classList.remove("show"); }, 2500);
+    }
+    // ---------------------------
+
+    function monsterDamage() {
+        let bar = document.getElementById("monsterHp");
+        let currentStageProgress = score % 50; 
+        let hpPercentage = 100 - (currentStageProgress * 2); 
+        if(hpPercentage <= 0) {
+             hpPercentage = 100;
+             alert("💥 COMIC FINISH! MONSTER DEFEATED! 💥");
+             unlockNextPet();
+        }
+        bar.style.width = hpPercentage + "%";
+    }
+
+    function checkRank() {
+        let rankBox = document.getElementById("rankDisplay");
+        if(score >= 50) rankBox.innerText = "ROOKIE";
+        if(score >= 150) rankBox.innerText = "IDOL";
+        if(score >= 300) rankBox.innerText = "SUPER STAR";
+        if(score >= 500) rankBox.innerText = "LEGEND";
+    }
+
+    let petsUnlocked = 0;
+    function unlockNextPet() {
+        petsUnlocked++;
+        if(petsUnlocked <= 5) {
+            document.getElementById("pet" + petsUnlocked).classList.add("unlocked");
         }
     }
 
-    // Allow pressing "Enter" key to submit
     document.getElementById("answerInput").addEventListener("keypress", function(event) {
-        if (event.key === "Enter") {
-            checkAnswer();
-        }
+        if (event.key === "Enter") checkAnswer();
     });
-
-    // Start the game
-    generateProblem();
-
 </script>
-
 </body>
 </html>
